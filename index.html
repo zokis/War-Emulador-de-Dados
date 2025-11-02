@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dados do War</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: rgba(15, 23, 42, 0.5);
+      --fg: #e2e8f0;
+      --accent: #f97316;
+      --accent-dark: #ea580c;
+      --muted: #94a3b8;
+      --error: #f43f5e;
+      --atk: rgba(248, 113, 113, 0.16);
+      --def: rgba(147, 197, 253, 0.16);
+      --radius-lg: 1.25rem;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 10% 10%, #1f2937, #0f172a 40%, #020617 90%);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--fg);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.2rem;
+    }
+
+    .app {
+      width: min(100%, 460px);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 1.2rem;
+    }
+
+    .title {
+      font-size: clamp(1.6rem, 4vw, 1.9rem);
+      font-weight: 700;
+      letter-spacing: -.015em;
+    }
+
+    .subtitle {
+      font-size: .9rem;
+      color: var(--muted);
+      margin-top: .35rem;
+    }
+
+    .card {
+      background: rgba(2,6,23,.55);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,.04);
+      box-shadow: 0 24px 55px rgba(0,0,0,.35);
+      border-radius: 1.25rem;
+      padding: 1.1rem 1.1rem 1rem;
+    }
+
+    .section-title {
+      font-size: .8rem;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--muted);
+      margin-bottom: .4rem;
+    }
+
+    .grid {
+      display: grid;
+      gap: .75rem;
+    }
+
+    @media (min-width: 540px) {
+      .grid-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    label {
+      display: block;
+      font-size: .75rem;
+      margin-bottom: .25rem;
+      color: var(--fg);
+    }
+
+    .input-wrap {
+      display: flex;
+      gap: .5rem;
+      align-items: center;
+    }
+
+    input[type="number"], select {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: .75rem;
+      padding: .55rem .7rem;
+      color: var(--fg);
+      font-size: .9rem;
+      outline: none;
+      transition: border .12s ease-out, box-shadow .12s ease-out;
+    }
+
+    input:focus, select:focus {
+      border: 1px solid rgba(249, 115, 22, .7);
+      box-shadow: 0 0 0 3px rgba(249, 115, 22, .18);
+    }
+
+    button {
+      width: 100%;
+      border: none;
+      background: linear-gradient(120deg, var(--accent), var(--accent-dark));
+      border-radius: .9rem;
+      padding: .75rem .8rem .72rem;
+      color: #fff;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform .08s ease-out, filter .12s ease-out;
+      display: flex;
+      justify-content: center;
+      gap: .5rem;
+      align-items: center;
+      margin-top: .5rem;
+    }
+
+    button:active {
+      transform: translateY(1.5px);
+      filter: brightness(1.02);
+    }
+
+    .result-card {
+      margin-top: 1rem;
+      background: rgba(15, 23, 42, 0.25);
+      border: 1px solid rgba(148, 163, 184, 0.08);
+      border-radius: 1rem;
+      padding: .75rem .8rem .8rem;
+      min-height: 72px;
+    }
+
+    .dice-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .4rem;
+      margin-bottom: .45rem;
+      align-items: center;
+    }
+
+    .dice-line-title {
+      font-size: .72rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .die {
+      min-width: 38px;
+      height: 38px;
+      border-radius: .6rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.05rem;
+      border: 1px solid rgba(15, 23, 42, .12);
+    }
+
+    .die.att { background: rgba(239, 68, 68, .25); color: #fecaca; }
+    .die.def { background: rgba(59, 130, 246, .25); color: #dbeafe; }
+
+    .loss-line {
+      font-size: .8rem;
+      color: var(--muted);
+      margin-bottom: .3rem;
+    }
+
+    .troops-line {
+      font-size: .9rem;
+      font-weight: 500;
+    }
+
+    .troops-line span {
+      display: inline-block;
+      margin-right: .4rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      gap: .25rem;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.25);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 999px;
+      padding: .3rem .55rem .25rem;
+      font-size: .68rem;
+      text-transform: uppercase;
+      letter-spacing: .01em;
+      color: var(--muted);
+    }
+
+    footer {
+      text-align: center;
+      margin-top: .6rem;
+      font-size: .68rem;
+      color: rgba(148, 163, 184, .45);
+    }
+
+    .inline-icon {
+      font-size: 1.05rem;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="badge">War · Emulador de Dados</div>
+      <h1 class="title">Simulador de batalha</h1>
+      <p class="subtitle">Regra padrão do War (BR): até 3x3, d6, empate do defensor.</p>
+    </header>
+
+    <section class="card">
+      <p class="section-title">Configuração rápida</p>
+      <div class="grid grid-2">
+        <div>
+          <label for="atkTroops">Exércitos do atacante</label>
+          <input id="atkTroops" type="number" value="6" min="1" inputmode="numeric" />
+        </div>
+        <div>
+          <label for="defTroops">Exércitos do defensor</label>
+          <input id="defTroops" type="number" value="3" min="1" inputmode="numeric" />
+        </div>
+      </div>
+
+      <div class="grid grid-2" style="margin-top: .7rem;">
+        <div>
+          <label for="atkDice">Dados do atacante (1–3)</label>
+          <input id="atkDice" type="number" value="3" min="1" max="3" inputmode="numeric" />
+        </div>
+        <div>
+          <label for="defDice">Dados do defensor (1–3)</label>
+          <input id="defDice" type="number" value="2" min="1" max="3" inputmode="numeric" />
+        </div>
+      </div>
+
+      <button id="rollBtn" aria-label="Rolar dados do War">
+        <span class="inline-icon">🎲</span>
+        Rolar dados
+      </button>
+
+      <div class="result-card" id="result">
+        <p style="color: var(--muted); font-size: .8rem;">Role para ver o combate…</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // regras separadas -> depois dá pra trocar por RISK_RULES etc.
+    const WAR_RULES = {
+      diceSides: 6,
+      attacker: { maxDice: 3 },
+      defender: { maxDice: 3 },
+      defenderWinsTies: true
+    };
+
+    const resultDiv = document.getElementById('result');
+
+    function rollDie(sides) {
+      return Math.floor(Math.random() * sides) + 1;
+    }
+
+    function rollMany(qty, sides) {
+      const arr = [];
+      for (let i = 0; i < qty; i++) arr.push(rollDie(sides));
+      // ordena do maior pro menor
+      return arr.sort((a, b) => b - a);
+    }
+
+    function runWarBattleStep(state, atkDiceReq, defDiceReq) {
+      // limites pelo número de exércitos
+      const atkMaxByTroops = Math.min(
+        WAR_RULES.attacker.maxDice,
+        Math.max(1, state.attackerTroops - 1)
+      );
+      const defMaxByTroops = Math.min(
+        WAR_RULES.defender.maxDice,
+        state.defenderTroops
+      );
+
+      const atkDice = Math.min(Math.max(1, atkDiceReq), atkMaxByTroops);
+      const defDice = Math.min(Math.max(1, defDiceReq), defMaxByTroops);
+
+      const atkRolls = rollMany(atkDice, WAR_RULES.diceSides);
+      const defRolls = rollMany(defDice, WAR_RULES.diceSides);
+
+      let atkLosses = 0;
+      let defLosses = 0;
+
+      const rounds = Math.min(atkRolls.length, defRolls.length);
+      for (let i = 0; i < rounds; i++) {
+        const a = atkRolls[i];
+        const d = defRolls[i];
+        if (a > d) {
+          defLosses++;
+        } else if (a < d) {
+          atkLosses++;
+        } else {
+          // empate
+          if (WAR_RULES.defenderWinsTies) {
+            atkLosses++;
+          } else {
+            defLosses++;
+          }
+        }
+      }
+
+      return {
+        atkRolls,
+        defRolls,
+        atkLosses,
+        defLosses,
+        atkDiceUsed: atkDice,
+        defDiceUsed: defDice
+      };
+    }
+
+    function renderResult(stateBefore, res) {
+      const newAtkTroops = stateBefore.attackerTroops - res.atkLosses;
+      const newDefTroops = stateBefore.defenderTroops - res.defLosses;
+
+      resultDiv.innerHTML = `
+        <div class="dice-line">
+          <span class="dice-line-title">Atacante (${res.atkDiceUsed} dado${res.atkDiceUsed > 1 ? 's' : ''})</span>
+          ${res.atkRolls.map(v => `<span class="die att">${v}</span>`).join('')}
+        </div>
+        <div class="dice-line">
+          <span class="dice-line-title">Defensor (${res.defDiceUsed} dado${res.defDiceUsed > 1 ? 's' : ''})</span>
+          ${res.defRolls.map(v => `<span class="die def">${v}</span>`).join('')}
+        </div>
+        <p class="loss-line">
+          Atacante perdeu: <b style="color:#fecaca">${res.atkLosses}</b> &nbsp;·&nbsp;
+          Defensor perdeu: <b style="color:#dbeafe">${res.defLosses}</b>
+        </p>
+        <p class="troops-line">
+          <span>Atacante 👊: ${newAtkTroops}</span>
+          <span>Defensor 🛡️: ${newDefTroops}</span>
+        </p>
+      `;
+    }
+
+    document.getElementById('rollBtn').addEventListener('click', () => {
+      const atkTroops = parseInt(document.getElementById('atkTroops').value, 10) || 0;
+      const defTroops = parseInt(document.getElementById('defTroops').value, 10) || 0;
+      const atkDice = parseInt(document.getElementById('atkDice').value, 10) || 1;
+      const defDice = parseInt(document.getElementById('defDice').value, 10) || 1;
+
+      // validações simples pra mobile
+      if (atkTroops < 1 || defTroops < 1) {
+        resultDiv.innerHTML = `<p style="color:var(--error);font-size:.8rem;">Precisa ter ao menos 1 exército de cada lado.</p>`;
+        return;
+      }
+
+      const state = { attackerTroops: atkTroops, defenderTroops: defTroops };
+      const res = runWarBattleStep(state, atkDice, defDice);
+      renderResult(state, res);
+    });
+
+    // rola uma vez no load pra mostrar algo
+    (function init() {
+      const state = { attackerTroops: 6, defenderTroops: 3 };
+      const res = runWarBattleStep(state, 3, 2);
+      renderResult(state, res);
+    })();
+  </script>
+</body>
+</html>
